@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import { Link } from "react-router";
+import { NavLink } from "react-router";
 import { useNavigate } from "react-router";
+import { Menu, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useAuth } from "./AuthProvider";
-import { Menu} from "lucide-react";
-import { X } from "lucide-react";
 
 const Navbar = () => {
-  const [open, setOpen] = useState(false);
-  const [dropdown, setDropdown] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -17,69 +17,151 @@ const Navbar = () => {
     try {
       await logout();
       toast.success("Logged out successfully");
+      setDropdownOpen(false);
+      setMenuOpen(false);
       navigate("/login");
-      setDropdown(false);
-    } catch (err) {
-      console.error("Logout failed", err);
-      toast.error("Logout failed!");
+    } catch {
+      toast.error("Logout failed");
     }
   };
 
-  return (
-    <nav  className="w-full bg-white shadow-md fixed top-0 left-0 z-50">
-        {/*desktop*/}
-      <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
-        <Link to="/" className="text-2xl font-bold text-blue-600">Fitcipline</Link>
+  const navLinks = (
+    <>
+      <NavLink to="/" className="hover:text-blue-400">Home</NavLink>
+      <NavLink to="/features" className="hover:text-blue-400">Features</NavLink>
+      <NavLink to="/workouts" className="hover:text-blue-400">Workouts</NavLink>
+      <NavLink to="/analytics" className="hover:text-blue-400">Analytics</NavLink>
+    </>
+  );
 
-        <div className="hidden md:flex items-center gap-6 font-medium">
-          <Link to="/">Home</Link>
-          <Link to="/features">Features</Link>
-          <Link to="/workouts">Workouts</Link>
-          <Link to="/analytics">Analytics</Link>
+  return (
+    <nav className="fixed top-0 left-0 w-full bg-[#0B1C2D] text-gray-200 z-50 shadow-lg">
+      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+
+        {/* LOGO */}
+        <Link to="/" className="text-2xl font-extrabold text-sky-400">
+          Fitcipline
+        </Link>
+
+        {/* DESKTOP LINKS */}
+        <div className="hidden md:flex items-center gap-6">
+          {navLinks}
+        </div>
+
+        {/* AUTH SECTION */}
+        <div className="flex items-center gap-4 relative">
+          {!user ? (
+            <>
+              <NavLink to="/login" className="hidden md:block">
+                <button className="px-4 py-2 bg-sky-500 rounded-lg text-white">
+                  Login
+                </button>
+              </NavLink>
+              <NavLink to="/register" className="hidden md:block">
+                <button className="px-4 py-2 bg-emerald-500 rounded-lg text-white">
+                  Register
+                </button>
+              </NavLink>
+            </>
+          ) : (
+            <>
+              {/* PROFILE BUTTON */}
+              <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center gap-2 focus:outline-none"
+              >
+                <img
+                  src={user.photoURL || "/default-profile.png"}
+                  alt="profile"
+                  className="w-9 h-9 rounded-full border border-sky-400"
+                />
+                <span className="hidden sm:block font-semibold">
+                  {user.displayName || "User"}
+                </span>
+              </button>
+
+              {/* DROPDOWN (desktop & mobile) */}
+              {dropdownOpen && (
+                <div className="absolute right-0 top-14 w-48 bg-[#102A43] rounded-lg shadow-xl overflow-hidden z-50">
+                  <Link
+                    to="/profile"
+                    onClick={() => setDropdownOpen(false)}
+                    className="block px-4 py-3 hover:bg-white/10"
+                  >
+                    My Profile
+                  </Link>
+                  <Link
+                    to="/analytics"
+                    onClick={() => setDropdownOpen(false)}
+                    className="block px-4 py-3 hover:bg-white/10"
+                  >
+                    Charts
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-3 text-red-400 hover:bg-white/10"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* HAMBURGER */}
+          <button
+            className="md:hidden"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        </div>
+      </div>
+
+      {/* MOBILE MENU */}
+      {menuOpen && (
+        <div className="md:hidden bg-[#102A43] px-6 py-6 flex flex-col gap-4 text-lg font-medium">
+          {navLinks}
 
           {!user ? (
             <>
-              <button to="/login" className="bg-blue-400 btn btn-primary">Login</button>
-              <button to="/register" className="bg-blue-400 btn btn-primary">Register</button>
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="block bg-sky-500 text-center py-2 rounded-lg text-white"
+              >
+                Login
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMenuOpen(false)}
+                className="block bg-emerald-500 text-center py-2 rounded-lg text-white"
+              >
+                Register
+              </Link>
             </>
           ) : (
-            <div className="relative">
-               <button onClick={()=>setDropdown(!dropdown)}> 
-                <img src={user.photoURL || "default-profile.png"} alt="profile" className="w-8 h-8 rounded-full object-cover">
-                </img>
-                <span>{user.displayName|| "user"}</span>
-               </button>
-               {dropdown &&(
-                <div>
-                    <Link>MyProfile</Link>
-                    <Link>charts</Link>
-                    <button onClick={handleLogout}>Logout</button>
-                </div>
-               )}
-            </div>
-          )}
-        </div>
-        {/*mobile menu*/}
-        <button className="md:hidden" onClick={()=>setOpen(!open)}>
-           {open?<X size={28}></X>: <Menu size={28}></Menu>}
-        </button>
-      </div>
-      {/*mobile*/}
-      {open &&(
-        <div className="md:hidden bg-white shadow-lg flex flex-col py-4 px-4 gap-4 text-lg font-medium">
-          <Link to="/" onClick={()=>setOpen(false)}>Home</Link>
-          <Link to="/features" onClick={()=>setOpen(false)}>Features</Link>
-          <Link to="/workouts" onClick={()=>setOpen(false)}>Workouts</Link>
-          <Link to="/analytics" onClick={()=>setOpen(false)}>Analytics</Link>
-          {!user?(
             <>
-            <Link to="/login" onClick={()=>setOpen(false)} className="bg-blue-400 btn btn-primary">Login</Link>
-            <Link to="/" onClick={()=>setOpen(false)} className="bg-blue-400 btn btn-primary">Register</Link>
-            </>
-          ):(
-            <>
-            <Link to="/login" onClick={()=>setOpen(false)}>Myprofile</Link>
-            <Link to="/" onClick={()=>setOpen(false)}>Chart</Link>
+              <Link
+                to="/profile"
+                onClick={() => setMenuOpen(false)}
+                className="block hover:text-sky-400"
+              >
+                My Profile
+              </Link>
+              <Link
+                to="/analytics"
+                onClick={() => setMenuOpen(false)}
+                className="block hover:text-sky-400"
+              >
+                Charts
+              </Link>
+              <button
+                onClick={() => { handleLogout(); setMenuOpen(false); }}
+                className="text-left text-red-400 block"
+              >
+                Logout
+              </button>
             </>
           )}
         </div>
@@ -89,3 +171,6 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
+
+

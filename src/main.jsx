@@ -6,8 +6,9 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import Root from './Root.jsx';
 import Home from './Home.jsx';
-import Login from './Login.jsx';
+
 import { AuthProvider } from './AuthProvider.jsx';
+import Login from './Login.jsx';
 
 const router = createBrowserRouter([
   {
@@ -28,8 +29,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthProvider>
-   <RouterProvider router={router} />,
+   <AuthProvider>
+     <RouterProvider router={router} />,
    </AuthProvider>
   </StrictMode>,
 )
